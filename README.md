@@ -30,6 +30,12 @@ yarn start
 # a basic sanity check on the format and contents of it
 yarn validate:json
 
+# run all repository checks: JSON, TypeScript, formatting, and lint
+yarn validate
+
+# run the focused drawing/import tests available in the local checkout
+yarn test:features
+
 # build a zipped, standalone copy of the app that runs entirely offline,
 # jacket images and all! simply unzip somewhere and open index.html
 yarn build:zip
@@ -52,6 +58,15 @@ yarn import:itg path/to/pack/folder some-stub-name
 # import an UltraStar Deluxe library export (result.csv + Miniatury folder)
 yarn import:ultrastar path/to/export ultrastar
 
+# remove stale UltraStar jackets after importing an authoritative export
+yarn import:ultrastar path/to/export ultrastar --prune
+
+# import an XSanity/StepMania-style collection (XSanity root or its Songs folder)
+yarn import:xsanity path/to/XSanity
+
+# import XSanity metadata without downloading/resizing jacket images
+yarn import:xsanity path/to/XSanity --skip-images
+
 # import the latest Pump it Up data using a data dump found here:
 # https://github.com/AnyhowStep/pump-out-sqlite3-dump/
 yarn import:pump path/to/pumpout/db
@@ -59,6 +74,18 @@ yarn import:pump path/to/pumpout/db
 
 The UltraStar import and update workflow is documented in
 [`docs/ultrastar.md`](docs/ultrastar.md).
+
+The XSanity importer reads `.ssc` and `.ssc.ext` files, preserves the source
+folder names as selectable folders, and writes the generated catalog to
+`src/songs/xsanity.json`. It ignores `00.BASIC MODE`, `PLACEHOLDER`, and `WM`,
+accepts Single, Double, and Co-Op charts up to level 29, and keeps the
+Short Cut, Arcade Cut, Remix, and Full Song flags. Jackets are converted to
+the same 200-pixel-wide format used by the Pump imports and stored below
+`src/assets/jackets/xsanity/`.
+
+The application opens in UltraStar Deluxe by default. UltraStar Deluxe and
+XSanity are in the main catalog; the remaining datasets are grouped under
+Dance Games, Rhythm Games, and Event Packs.
 
 ## Deployment
 
