@@ -17,6 +17,28 @@ const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const supportedLocales = ["en-US", "en-AU", "en-GB", "ja", "id", "es"];
 
 const packageJson = require("./package.json");
+const dataMenuGroups = require("./data-menu-groups.json");
+
+const dataMenuParentByName = new Map();
+for (const [group, dataSetNames] of Object.entries(dataMenuGroups)) {
+  for (const dataSetName of dataSetNames) {
+    if (dataMenuParentByName.has(dataSetName)) {
+      throw new Error(
+        "Dataset " + dataSetName + " is assigned to multiple menu groups",
+      );
+    }
+    dataMenuParentByName.set(dataSetName, group === "main" ? "" : group);
+  }
+}
+
+function getDataMenuParent(dataSetName) {
+  if (!dataMenuParentByName.has(dataSetName)) {
+    throw new Error(
+      "Dataset " + dataSetName + " is missing from data-menu-groups.json",
+    );
+  }
+  return dataMenuParentByName.get(dataSetName);
+}
 
 /** @returns {import("webpack").Configuration} */
 module.exports = function (env = {}, argv = {}) {
@@ -185,13 +207,14 @@ module.exports = function (env = {}, argv = {}) {
         ),
         "process.env.DATA_FILES": JSON.stringify(
           fs.readdirSync(resolve(__dirname, "src/songs")).map((file) => {
+            const dataSetName = basename(file, ".json");
             const fileContents = JSON.parse(
               fs.readFileSync(resolve(__dirname, "src/songs", file)),
             );
             return {
-              name: basename(file, ".json"),
+              name: dataSetName,
               display: fileContents.i18n.en.name,
-              parent: fileContents.meta.menuParent || "",
+              parent: getDataMenuParent(dataSetName),
             };
           }),
         ),

@@ -13,7 +13,8 @@
     "gameMenu": {
       "title": "Select game data",
       "parent": {
-        "more": "More Games",
+        "dance": "Dance Games",
+        "rhythm": "Rhythm Games",
         "events": "Event Packs",
         "imported": "Local Imports"
       }

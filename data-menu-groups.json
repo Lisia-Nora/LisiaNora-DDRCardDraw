@@ -1,0 +1,47 @@
+{
+  "main": ["ultrastar", "xsanity"],
+  "dance": [
+    "a20plus",
+    "a3",
+    "ddr_grand_prix",
+    "ddr_sn",
+    "ddr_world",
+    "ddr_x",
+    "ddr_x3",
+    "drs",
+    "extreme",
+    "pump",
+    "pump-phoenix",
+    "pump-phoenix_2",
+    "smx"
+  ],
+  "rhythm": [
+    "donkeykonga",
+    "ez2ac_fnex",
+    "iidx",
+    "jubeat-beyondave",
+    "maimai",
+    "ongeki",
+    "sdvx_eg",
+    "sdvx_nabla"
+  ],
+  "events": [
+    "bhopball4",
+    "bite7",
+    "bite9",
+    "bite9wnb",
+    "dashdance25",
+    "first_step_26",
+    "itl24",
+    "itl25",
+    "motl6",
+    "rip15singles",
+    "septa2-iidx",
+    "shine2025",
+    "storm2025_bracket",
+    "storm2025_pools",
+    "storm2026",
+    "storm24",
+    "tbd5"
+  ]
+}

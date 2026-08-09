@@ -67,10 +67,15 @@ interface GameDataParent {
 }
 
 /** ordered list of all available game data files */
+const gameMenuParentOrder = new Map(
+  ["", "dance", "rhythm", "events"].map((parent, index) => [parent, index]),
+);
 export const availableGameData = (
   process.env.DATA_FILES as Array<Omit<AvailableGameData, "type" | "index">>
 ).sort((a, b) => {
-  const parentDiff = a.parent.localeCompare(b.parent);
+  const parentDiff =
+    (gameMenuParentOrder.get(a.parent) ?? Number.MAX_SAFE_INTEGER) -
+    (gameMenuParentOrder.get(b.parent) ?? Number.MAX_SAFE_INTEGER);
   if (parentDiff) {
     return parentDiff;
   }

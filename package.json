@@ -31,7 +31,8 @@
     "validate:lint": "oxlint",
     "validate:json": "node scripts/validate.mjs",
     "validate:format": "oxfmt --check",
-    "validate:ts": "tsc --noemit"
+    "validate:ts": "tsc --noemit",
+    "import:xsanity": "node --experimental-strip-types scripts/import-xsanity.mts"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
