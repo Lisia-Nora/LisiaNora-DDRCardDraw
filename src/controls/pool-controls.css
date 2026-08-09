@@ -1,0 +1,96 @@
+.root {
+  display: grid;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolbar > * {
+  flex: 1 1 140px;
+}
+
+.bucketList {
+  display: grid;
+  gap: 6px;
+}
+
+.bucket {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 80px auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.bucketActive {
+  outline: 2px solid var(--pt-intent-primary, #2d72d2);
+}
+
+.results {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid rgb(128 128 128 / 35%);
+  border-radius: 3px;
+}
+
+.song {
+  display: grid;
+  grid-template-columns: auto 60px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgb(128 128 128 / 20%);
+}
+
+.song:last-child {
+  border-bottom: 0;
+}
+
+.cover {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  background: rgb(128 128 128 / 20%);
+}
+
+.songText {
+  min-width: 0;
+}
+
+.songTitle,
+.songArtist,
+.songMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.songTitle {
+  font-weight: 600;
+}
+
+.songArtist,
+.songMeta,
+.summary {
+  opacity: 0.75;
+  font-size: 0.85em;
+}
+
+.songMeta {
+  margin-top: 2px;
+  font-size: 0.78em;
+}
+
+@media (max-width: 600px) {
+  .bucket {
+    grid-template-columns: 1fr 70px auto;
+  }
+
+  .bucket > :first-child {
+    grid-column: 1 / -1;
+  }
+}

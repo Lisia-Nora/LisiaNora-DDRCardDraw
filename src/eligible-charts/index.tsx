@@ -10,25 +10,28 @@ import {
   NavbarDivider,
   Spinner,
   Button,
+  ButtonGroup,
 } from "@blueprintjs/core";
 import { useIsNarrow } from "../hooks/useMediaQuery";
 import { useAtom } from "jotai";
-import { useCallback, useDeferredValue, useMemo } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { currentTabAtom, EligibleChartsListFilter } from "./filter";
 import { DiffHistogram } from "./histogram";
 import { isDegrs, TesterCard } from "../controls/degrs-tester";
 import { Export } from "@blueprintjs/icons";
 import { shareCharts } from "../utils/share";
 import { DrawingProvider, stubDrawing } from "../drawing-context";
+import { getPagination } from "./pagination";
 
 function songKeyFromChart(chart: EligibleChart) {
-  return `${chart.name}:${chart.artist}`;
+  return chart.sourceSongId || `${chart.name}:${chart.artist}`;
 }
 
 export default function EligibleChartsList() {
   const gameData = useDrawState((s) => s.gameData);
   const [currentTab] = useDeferredValue(useAtom(currentTabAtom));
   const configState = useDeferredValue(useConfigState());
+  const [requestedPage, setRequestedPage] = useState(0);
   const isNarrow = useIsNarrow();
   const isDisplayFiltered = currentTab !== "all";
 
@@ -57,6 +60,12 @@ export default function EligibleChartsList() {
     [gameData?.meta.cardVariant],
   );
 
+  const { page, pageCount, start, end } = getPagination(
+    filteredCharts.length,
+    requestedPage,
+  );
+  const visibleCharts = filteredCharts.slice(start, end);
+
   if (!gameData) {
     return <Spinner />;
   }
@@ -80,6 +89,30 @@ export default function EligibleChartsList() {
           </NavbarGroup>
         )}
         <NavbarGroup align="right">
+          {filteredCharts.length > 0 && (
+            <>
+              <span style={{ whiteSpace: "nowrap" }}>
+                {start + 1}-{end} of {filteredCharts.length}
+              </span>
+              <ButtonGroup minimal>
+                <Button
+                  aria-label="Previous chart page"
+                  title="Previous chart page"
+                  icon="chevron-left"
+                  disabled={page === 0}
+                  onClick={() => setRequestedPage(page - 1)}
+                />
+                <Button
+                  aria-label="Next chart page"
+                  title="Next chart page"
+                  icon="chevron-right"
+                  disabled={page === pageCount - 1}
+                  onClick={() => setRequestedPage(page + 1)}
+                />
+              </ButtonGroup>
+              <NavbarDivider />
+            </>
+          )}
           <Button
             aria-label={isNarrow ? "Export Chart Data" : undefined}
             title="Export current chart data as a CSV file"
@@ -96,11 +129,17 @@ export default function EligibleChartsList() {
           key={gameData?.meta.cardVariant}
           initialDrawing={customStubDrawing}
         >
-          {filteredCharts.map((chart, idx) =>
+          {visibleCharts.map((chart, idx) =>
             isDegrs(chart) ? (
-              <TesterCard chart={chart} key={idx} />
+              <TesterCard
+                chart={chart}
+                key={`${songKeyFromChart(chart)}:${chart.diffAbbr}:${start + idx}`}
+              />
             ) : (
-              <SongCard chart={chart} key={idx} />
+              <SongCard
+                chart={chart}
+                key={`${songKeyFromChart(chart)}:${chart.diffAbbr}:${start + idx}`}
+              />
             ),
           )}
         </DrawingProvider>

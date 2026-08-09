@@ -2,12 +2,23 @@ import { ConfigState, useConfigState } from "./config-state";
 import { useDrawState } from "./draw-state";
 import { toaster } from "./toaster";
 import { buildDataUri, dateForFilename, shareData } from "./utils/share";
+import type { DrawProfile } from "./models/DrawProfile";
+import { getActiveProfile, usePoolState } from "./pool-state";
 
 interface PersistedConfigV1 {
   version: 1;
   dataSetName: string;
-  configState: Serialized<ConfigState> & OldSettings;
+  configState: Partial<Serialized<ConfigState>> & OldSettings;
 }
+
+interface PersistedConfigV2 {
+  version: 2;
+  dataSetName: string;
+  configState: Serialized<ConfigState> & OldSettings;
+  activeProfile?: DrawProfile;
+}
+
+type PersistedConfig = PersistedConfigV1 | PersistedConfigV2;
 
 /**
  * Returns a union of all property names in T which do not contain a function value.
@@ -69,7 +80,7 @@ export function loadConfig() {
           reject();
           throw new Error("file type is " + f.type);
         }
-        const contents: PersistedConfigV1 = JSON.parse(await f.text());
+        const contents: PersistedConfig = JSON.parse(await f.text());
         await loadPersistedConfig(contents);
         resolve();
         toaster.show({
@@ -95,24 +106,26 @@ export function loadConfig() {
   return resolution;
 }
 
-function buildPersistedConfig(): PersistedConfigV1 {
+function buildPersistedConfig(): PersistedConfigV2 {
   const { ...configState } = useConfigState.getState();
-  const serializedState: PersistedConfigV1["configState"] = {
+  const serializedState: PersistedConfigV2["configState"] = {
     ...configState,
     difficulties: Array.from(configState.difficulties),
     flags: Array.from(configState.flags),
     folders: Array.from(configState.folders),
   };
-  const ret: PersistedConfigV1 = {
-    version: 1,
-    dataSetName: useDrawState.getState().dataSetName,
+  const dataSetName = useDrawState.getState().dataSetName;
+  const ret: PersistedConfigV2 = {
+    version: 2,
+    dataSetName,
     configState: serializedState,
+    activeProfile: getActiveProfile(dataSetName),
   };
   return ret;
 }
 
-async function loadPersistedConfig(saved: PersistedConfigV1) {
-  if (saved.version !== 1) {
+async function loadPersistedConfig(saved: PersistedConfig) {
+  if (saved.version !== 1 && saved.version !== 2) {
     return false;
   }
   const drawState = useDrawState.getState();
@@ -130,12 +143,17 @@ async function loadPersistedConfig(saved: PersistedConfigV1) {
     await nextConfigChange;
   }
 
+  const migrated = migrateOldNames(saved.configState);
   useConfigState.setState({
-    ...migrateOldNames(saved.configState),
-    difficulties: new Set(saved.configState.difficulties),
-    flags: new Set(saved.configState.flags),
-    folders: new Set(saved.configState.folders),
+    ...migrated,
+    drawMode: migrated.drawMode || "standard",
+    difficulties: new Set(migrated.difficulties || []),
+    flags: new Set(migrated.flags || []),
+    folders: new Set(migrated.folders || []),
   });
+  if (saved.version === 2 && saved.activeProfile) {
+    usePoolState.getState().upsertProfile(saved.activeProfile);
+  }
 }
 
 interface OldSettings {
@@ -146,8 +164,8 @@ interface OldSettings {
 }
 
 function migrateOldNames(
-  config: PersistedConfigV1["configState"],
-): Serialized<ConfigState> {
+  config: PersistedConfig["configState"],
+): Partial<Serialized<ConfigState>> {
   const { showPool, showLabels, ...modernConfig } = config;
 
   if (showPool) {

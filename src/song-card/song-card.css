@@ -92,6 +92,10 @@
 .dateAdded {
   font-size: 110%;
 }
+.ultrastarMeta {
+  margin-top: 8px;
+  font-size: 80%;
+}
 .maxScore {
   font-size: 110%;
 }
@@ -106,6 +110,12 @@
   padding: 5px;
   align-items: flex-end;
   border-top: 1px solid black;
+}
+
+.ultrastarFooter {
+  color: #102a24;
+  background-color: #7bcbb6;
+  text-shadow: none;
 }
 
 .shockBadge {

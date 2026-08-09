@@ -4,3 +4,63 @@
     left: 1.5em !important;
   }
 }
+
+.img {
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.searchResultRow {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.searchResultImage {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 2px;
+}
+
+.searchResultJacket {
+  display: block;
+  width: 42px;
+  max-width: 42px;
+  object-fit: cover;
+}
+
+.searchResultText {
+  min-width: 0;
+  padding: 2px 0;
+  line-height: 1.2;
+}
+
+.searchResultTitle,
+.searchResultArtist,
+.searchResultMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultTitle {
+  font-weight: 600;
+}
+
+.searchResultArtist {
+  margin-top: 2px;
+  font-size: 0.86em;
+  opacity: 0.8;
+}
+
+.searchResultMeta {
+  margin-top: 2px;
+  font-size: 0.76em;
+  opacity: 0.7;
+}

@@ -12,6 +12,7 @@ import {
   PocketPick,
 } from "./models/Drawing";
 import { SerializibleStore } from "./zustand/shared-zustand";
+import { getActiveProfile } from "./pool-state";
 
 export const stubDrawing: Drawing = {
   id: "stub",
@@ -98,11 +99,33 @@ const {
       }));
     },
     redrawChart(chartId) {
-      const newChart = draw(useDrawState.getState().gameData!, {
-        ...useConfigState.getState(),
-        chartCount: 1,
-        playerPicks: 0,
-      }).charts[0];
+      const drawing = get();
+      const target = drawing.charts.find((chart) => chart.id === chartId);
+      const excludeSongIds = new Set(
+        drawing.charts.flatMap((chart) =>
+          chart.id !== chartId && "sourceSongId" in chart && chart.sourceSongId
+            ? [chart.sourceSongId]
+            : [],
+        ),
+      );
+      const drawState = useDrawState.getState();
+      const newChart = draw(
+        drawState.gameData!,
+        {
+          ...useConfigState.getState(),
+          chartCount: 1,
+          playerPicks: 0,
+        },
+        getActiveProfile(drawState.dataSetName),
+        {
+          excludeSongIds,
+          requiredBucketId:
+            target && "sourceBucketId" in target
+              ? target.sourceBucketId
+              : undefined,
+        },
+      ).charts[0];
+      if (!newChart) return;
       set((d) => ({
         charts: d.charts.map((chart) => {
           if (chart.id === chartId) {
@@ -122,11 +145,24 @@ const {
       const keepCharts = self.charts.filter(
         (c) => keepChartIds.has(c.id) || c.type === CHART_PLACEHOLDER,
       );
-      const newCharts = draw(useDrawState.getState().gameData!, {
-        ...useConfigState.getState(),
-        chartCount: get().charts.length - keepCharts.length,
-        playerPicks: 0,
-      });
+      const drawState = useDrawState.getState();
+      const excludeSongIds = new Set(
+        keepCharts.flatMap((chart) =>
+          "sourceSongId" in chart && chart.sourceSongId
+            ? [chart.sourceSongId]
+            : [],
+        ),
+      );
+      const newCharts = draw(
+        drawState.gameData!,
+        {
+          ...useConfigState.getState(),
+          chartCount: get().charts.length - keepCharts.length,
+          playerPicks: 0,
+        },
+        getActiveProfile(drawState.dataSetName),
+        { excludeSongIds },
+      );
       set(() => ({ charts: [...keepCharts, ...newCharts.charts], bans: [] }));
     },
     handleBanProtectReplace(action, chartId, player, newChart) {

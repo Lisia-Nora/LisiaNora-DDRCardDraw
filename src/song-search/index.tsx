@@ -7,6 +7,7 @@ import { Song } from "../models/SongData";
 import { SearchResult, SearchResultData } from "./search-result";
 import { Omnibar } from "@blueprintjs/select";
 import styles from "./song-search.css";
+import { parseSongQuery, songMatchesVocalMode } from "../pool-song-search";
 
 interface Props {
   isOpen: boolean;
@@ -19,13 +20,18 @@ export function SongSearch(props: Props) {
   const [searchTerm, updateSearchTerm] = useState("");
   const config = useConfigState();
   const fuzzySearch = useDrawState((s) => s.fuzzySearch);
+  const drawUnit = useDrawState((s) => s.gameData?.meta.drawUnit);
 
   let items: SearchResultData[] = [];
   if (fuzzySearch) {
-    const songs = fuzzySearch
-      .search(searchTerm)
-      .filter((song) => songIsValid(config, song, true))
-      .slice(0, 30);
+    const parsedQuery = parseSongQuery(searchTerm);
+    const songs = parsedQuery.contradictoryVocalModes
+      ? []
+      : fuzzySearch
+          .search(parsedQuery.textQuery)
+          .filter((song) => songMatchesVocalMode(song, parsedQuery))
+          .filter((song) => songIsValid(config, song, true))
+          .slice(0, 30);
     for (const song of songs) {
       const validCharts = song.charts.filter((chart) =>
         chartIsValid(config, chart, true),
@@ -65,10 +71,11 @@ export function SongSearch(props: Props) {
       className={styles.songSearch}
       itemRenderer={(data, itemProps) => (
         <SearchResult
-          key={`${data.song.saHash || data.song.name}-${
+          key={`${data.song.id || data.song.saHash || data.song.name}-${
             typeof data.chart === "string" ? data.chart : data.chart.diffClass
           }`}
           data={data}
+          drawUnit={drawUnit}
           selected={itemProps.modifiers.active}
           handleClick={itemProps.handleClick}
         />

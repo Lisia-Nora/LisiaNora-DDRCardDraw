@@ -19,6 +19,8 @@ import {
   getAvailableLevels,
   getDiffAbbr,
 } from "./game-data-utils";
+import type { DrawProfile } from "./models/DrawProfile";
+import { drawFromManualProfile, type ManualDrawOptions } from "./manual-draw";
 
 function clampToNearest(incr: number, n: number, clamp: (n: number) => number) {
   const multor = Math.round(1 / incr);
@@ -35,6 +37,7 @@ export function getDrawnChart(
   chart: Chart,
 ): EligibleChart {
   return {
+    sourceSongId: currentSong.id,
     name: currentSong.name,
     jacket: chart.jacket || currentSong.jacket,
     nameTranslation: currentSong.name_translation,
@@ -53,6 +56,43 @@ export function getDrawnChart(
     // Fill in variant data per game
     diffAbbr: getDiffAbbr(gameData, chart.diffClass),
     diffColor: getDifficultyColor(gameData, chart.diffClass),
+  };
+}
+
+function finalizeDrawing(
+  gameData: GameData,
+  configData: ConfigState,
+  drawnCharts: DrawnChart[],
+): Drawing {
+  const charts: Drawing["charts"] = configData.sortByLevel
+    ? drawnCharts.sort(
+        (a, b) =>
+          chartLevelOrTier(a, configData.useGranularLevels, false) -
+          chartLevelOrTier(b, configData.useGranularLevels, false),
+      )
+    : shuffle(drawnCharts);
+
+  if (configData.playerPicks) {
+    charts.unshift(
+      ...times(
+        configData.playerPicks,
+        (): PlayerPickPlaceholder => ({
+          id: `pick_placeholder-` + nanoid(5),
+          type: CHART_PLACEHOLDER,
+        }),
+      ),
+    );
+  }
+
+  return {
+    id: `draw-${nanoid(10)}`,
+    cardVariant: gameData.meta.cardVariant,
+    charts,
+    players: times(configData.defaultPlayersPerDraw, () => ""),
+    bans: [],
+    protects: [],
+    pocketPicks: [],
+    winners: [],
   };
 }
 
@@ -232,25 +272,58 @@ function bucketIndexForLvl(lvl: number, buckets: LvlRanges): number | null {
  * @param songs The song data (see `src/songs/`)
  * @param configData the data gathered by all form elements on the page, indexed by `name` attribute
  */
-export function draw(gameData: GameData, configData: ConfigState): Drawing {
+export function draw(
+  gameData: GameData,
+  configData: ConfigState,
+  profile?: DrawProfile,
+  manualOptions?: ManualDrawOptions,
+): Drawing {
   const {
     chartCount: numChartsToRandom,
-    useWeights,
+    useWeights: configuredUseWeights,
     forceDistribution,
     weights,
-    defaultPlayersPerDraw,
     useGranularLevels,
   } = configData;
+  const useWeights = configuredUseWeights && gameData.meta.drawUnit !== "song";
+  const effectiveConfig =
+    useWeights === configuredUseWeights
+      ? configData
+      : { ...configData, useWeights };
+
+  if (configData.drawMode !== "standard") {
+    const selections = drawFromManualProfile(
+      Array.from(eligibleCharts(effectiveConfig, gameData)),
+      profile,
+      configData.drawMode,
+      numChartsToRandom,
+      forceDistribution,
+      manualOptions,
+    );
+    const manualCharts: DrawnChart[] = selections.map(
+      ({ chart, bucketId }) => ({
+        ...chart,
+        sourceBucketId: bucketId,
+        id: `drawn_chart-${nanoid(5)}`,
+        type: CHART_DRAWN,
+      }),
+    );
+    return finalizeDrawing(gameData, configData, manualCharts);
+  }
 
   /** all charts we will consider to be valid for this draw, mapped by bucket index */
   const validCharts = new DefaultingMap<number, Array<EligibleChart>>(() => []);
 
   const availableLvls = getAvailableLevels(gameData, useGranularLevels);
   const buckets = Array.from(
-    getBuckets(configData, availableLvls, gameData.meta.granularTierResolution),
+    getBuckets(
+      effectiveConfig,
+      availableLvls,
+      gameData.meta.granularTierResolution,
+    ),
   );
 
-  for (const chart of eligibleCharts(configData, gameData)) {
+  for (const chart of eligibleCharts(effectiveConfig, gameData)) {
     const bucketIdx = useWeights
       ? bucketIndexForLvl(chartLevelOrTier(chart, useGranularLevels), buckets)
       : 0; // outside of weights mode we just put all songs into one shared bucket
@@ -396,34 +469,5 @@ export function draw(gameData: GameData, configData: ConfigState): Drawing {
     }
   } while (redraw);
 
-  const charts: Drawing["charts"] = configData.sortByLevel
-    ? drawnCharts.sort(
-        (a, b) =>
-          chartLevelOrTier(a, useGranularLevels, false) -
-          chartLevelOrTier(b, useGranularLevels, false),
-      )
-    : shuffle(drawnCharts);
-
-  if (configData.playerPicks) {
-    charts.unshift(
-      ...times(
-        configData.playerPicks,
-        (): PlayerPickPlaceholder => ({
-          id: `pick_placeholder-` + nanoid(5),
-          type: CHART_PLACEHOLDER,
-        }),
-      ),
-    );
-  }
-
-  return {
-    id: `draw-${nanoid(10)}`,
-    cardVariant: gameData.meta.cardVariant,
-    charts,
-    players: times(defaultPlayersPerDraw, () => ""),
-    bans: [],
-    protects: [],
-    pocketPicks: [],
-    winners: [],
-  };
+  return finalizeDrawing(gameData, configData, drawnCharts);
 }

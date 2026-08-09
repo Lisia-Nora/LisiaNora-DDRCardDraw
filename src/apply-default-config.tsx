@@ -30,6 +30,7 @@ export function ApplyDefaultConfig({ defaults, granularResolution }: Props) {
         folders: new Set(folders),
         style,
         cutoffDate: "",
+        drawMode: "standard",
       };
       if (!granularResolution) {
         ret.useGranularLevels = false;

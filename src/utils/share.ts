@@ -1,6 +1,7 @@
 import { zeroPad } from ".";
 import { EligibleChart } from "../models/Drawing";
 import { toaster } from "../toaster";
+import { buildChartCsvData } from "../chart-csv";
 
 interface NativeShare {
   type: "nativeShare";
@@ -26,22 +27,7 @@ export async function shareCharts(
   charts: EligibleChart[],
   type: "drawn" | "eligible",
 ) {
-  const csvData = [
-    ["name", "diff", "lvl", "sanbaiLvl", "bpm", "artist", "sanbai_url"],
-    ...charts.map((chart) => {
-      return [
-        chart.name,
-        chart.diffAbbr,
-        chart.level,
-        chart.granularLevel,
-        chart.bpm,
-        chart.artist,
-        chart.song.saHash?.length === 32
-          ? `https://3icecream.com/ddr/song_details/${encodeURI(chart.song.saHash)}`
-          : undefined,
-      ];
-    }),
-  ];
+  const csvData = buildChartCsvData(charts);
 
   const pp = await import("papaparse");
 

@@ -1,7 +1,9 @@
 import type { StoreApi } from "zustand";
 import { createWithEqualityFn } from "zustand/traditional";
+import type { DrawMode } from "./models/DrawProfile";
 
 export interface ConfigState {
+  drawMode: DrawMode;
   chartCount: number;
   playerPicks: number;
   upperBound: number;
@@ -31,6 +33,7 @@ export interface ConfigState {
 
 export const useConfigState = createWithEqualityFn<ConfigState>(
   (set) => ({
+    drawMode: "standard",
     chartCount: 5,
     playerPicks: 0,
     upperBound: 0,

@@ -58,6 +58,15 @@
         "usesDrawGroups": {
           "type": "boolean"
         },
+        "drawUnit": {
+          "type": "string",
+          "enum": ["chart", "song"],
+          "description": "Whether the dataset draws individual charts or whole songs"
+        },
+        "supportsManualPools": {
+          "type": "boolean",
+          "description": "Enables saved song pools and manually assigned weighted buckets"
+        },
         "granularTierResolution": {
           "type": "integer",
           "description": "Number of steps from one level to the next when using the `sanbaiTier` granular levels"
@@ -113,11 +122,32 @@
           "name": {
             "type": "string"
           },
+          "id": {
+            "type": "string",
+            "description": "Stable identifier used by saved pools and external data sources"
+          },
           "artist": {
             "type": "string"
           },
           "genre": {
             "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "language": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duet": {
+            "type": "boolean",
+            "description": "Whether the source marks this as a multi-singer duet rather than a solo chart"
           },
           "artist_translation": {
             "type": "string"

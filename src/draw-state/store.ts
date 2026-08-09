@@ -7,6 +7,7 @@ import type { StoreApi } from "zustand";
 import { createWithEqualityFn } from "zustand/traditional";
 import { DataConnection } from "peerjs";
 import { showDrawErrorToast } from "./error-toast";
+import { getActiveProfile } from "../pool-state";
 
 interface DrawState {
   importedData: Map<string, GameData>;
@@ -127,7 +128,11 @@ export const useDrawState = createWithEqualityFn<DrawState>(
         return false;
       }
 
-      const drawing = draw(state.gameData, config);
+      const drawing = draw(
+        state.gameData,
+        config,
+        getActiveProfile(state.dataSetName),
+      );
       trackDraw(drawing.charts.length, state.dataSetName);
       if (drawing.charts.length < config.chartCount + config.playerPicks) {
         showDrawErrorToast();

@@ -28,6 +28,7 @@ import { useConfigState } from "../config-state";
 import { useErrorBoundary } from "react-error-boundary";
 import { useIntl } from "../hooks/useIntl";
 import { JSX } from "react";
+import { getDisplayedCharts } from "../displayed-charts";
 
 const DEFAULT_FILENAME = "card-draw.png";
 
@@ -153,12 +154,7 @@ export function DrawingActions() {
         <Button
           variant="minimal"
           icon={<FloppyDisk />}
-          onClick={() =>
-            shareCharts(
-              getDrawing().charts.filter((c) => c.type === "DRAWN"),
-              "drawn",
-            )
-          }
+          onClick={() => shareCharts(getDisplayedCharts(getDrawing()), "drawn")}
         />
       </Tooltip>
       {process.env.NODE_ENV === "production" ? null : (

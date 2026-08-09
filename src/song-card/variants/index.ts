@@ -11,6 +11,7 @@ import { DdrCardFooter } from "./ddr";
 import { ItgCardFooter } from "./itg";
 import { MaimaiCardFooter } from "./maimai";
 import { DonkeyKongaCardCenter } from "./donkeykonga";
+import { UltraStarCardCenter, UltraStarCardFooter } from "./ultrastar";
 
 export function getContentVariants(
   cardType: string | undefined,
@@ -35,6 +36,11 @@ export function getContentVariants(
       return {
         CenterContent: DonkeyKongaCardCenter,
         FooterContent: BaseCardFooter,
+      };
+    case "ultrastar":
+      return {
+        CenterContent: UltraStarCardCenter,
+        FooterContent: UltraStarCardFooter,
       };
     default:
       return {

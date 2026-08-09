@@ -16,6 +16,7 @@ import { IconMenu } from "./icon-menu";
 import styles from "./song-card.css";
 import { copyTextToClipboard } from "../utils/share";
 import { baseChartValues, CardContentsProps } from "./variants";
+import { getVocalModeLabel } from "../song-metadata";
 
 type Player = number;
 
@@ -91,7 +92,9 @@ export function SongCardBase(props: Props) {
   const baseChartIsPlaceholder =
     "type" in chart && chart.type === CHART_PLACEHOLDER;
 
-  const { name, diffAbbr, jacket } = replacedWith || baseChartValues(chart);
+  const { name, diffAbbr, jacket, song } =
+    replacedWith || baseChartValues(chart);
+  const copyQualifier = getVocalModeLabel(song) || diffAbbr?.toUpperCase();
 
   const hasLabel = !!(vetoedBy || protectedBy || replacedBy);
 
@@ -105,15 +108,15 @@ export function SongCardBase(props: Props) {
 
   const iconCallbacks = useIconCallbacksForChart((chart as DrawnChart).id);
   const handleCopy = useCallback(async () => {
-    if (!diffAbbr) {
+    if (!copyQualifier) {
       return;
     }
     await copyTextToClipboard(
-      `${name} [${diffAbbr.toUpperCase()}]`,
-      "Copied name & difficulty",
+      `${name} [${copyQualifier}]`,
+      "Copied song details",
     );
-  }, [name, diffAbbr]);
-  const canCopy = !!name && !!diffAbbr;
+  }, [name, copyQualifier]);
+  const canCopy = !!name && !!copyQualifier;
 
   let menuContent: undefined | JSX.Element;
   if (actionsEnabled && !winner) {

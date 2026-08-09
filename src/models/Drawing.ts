@@ -2,6 +2,8 @@ import { DataConnection } from "peerjs";
 import { Song } from "./SongData";
 
 export interface EligibleChart {
+  sourceSongId?: string;
+  sourceBucketId?: string;
   name: string;
   jacket: string;
   nameTranslation?: string;

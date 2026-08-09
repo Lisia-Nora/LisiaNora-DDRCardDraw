@@ -56,6 +56,14 @@ export interface GameData {
     folders?: UniqueStringArr2;
     usesDrawGroups?: boolean;
     /**
+     * Whether the dataset draws individual charts or whole songs
+     */
+    drawUnit?: "chart" | "song";
+    /**
+     * Enables saved song pools and manually assigned weighted buckets
+     */
+    supportsManualPools?: boolean;
+    /**
      * Number of steps from one level to the next when using the `sanbaiTier` granular levels
      */
     granularTierResolution?: number;
@@ -98,8 +106,20 @@ export interface Song {
    */
   flags?: string[];
   name: string;
+  /**
+   * Stable identifier used by saved pools and external data sources
+   */
+  id?: string;
   artist: string;
   genre?: string;
+  year?: number;
+  language?: string;
+  creator?: string;
+  durationSeconds?: number;
+  /**
+   * Whether the source marks this as a multi-singer duet rather than a solo chart
+   */
+  duet?: boolean;
   artist_translation?: string;
   bpm: string;
   name_translation?: string;

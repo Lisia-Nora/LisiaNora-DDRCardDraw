@@ -26,12 +26,14 @@
     "import:iidx": "node scripts/import-iidx.mjs",
     "import:smx": "node --experimental-strip-types scripts/import-smx.mts",
     "import:itg": "node scripts/import-itg.mjs",
+    "import:ultrastar": "node --experimental-strip-types scripts/import-ultrastar.mts",
     "import:eventList": "node scripts/event-filter.mjs",
     "validate": "npm run validate:json && npm run validate:ts && npm run validate:format && npm run validate:lint",
     "validate:lint": "oxlint",
     "validate:json": "node scripts/validate.mjs",
     "validate:format": "oxfmt --check",
     "validate:ts": "tsc --noemit",
+    "test:features": "node --experimental-strip-types --test tests/manual-draw.test.mts tests/ultrastar-import.test.mts tests/eligible-pagination.test.mts tests/pool-song-search.test.mts tests/ultrastar-workflow.test.mts tests/xsanity-import.test.mts",
     "import:xsanity": "node --experimental-strip-types scripts/import-xsanity.mts"
   },
   "devDependencies": {

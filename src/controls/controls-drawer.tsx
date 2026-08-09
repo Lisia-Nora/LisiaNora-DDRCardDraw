@@ -41,6 +41,7 @@ import { PlayerNamesControls } from "./player-names";
 import { ShowChartsToggle } from "./show-charts-toggle";
 import { Fraction } from "../utils/fraction";
 import { LvlRangeControls } from "./lvl-range";
+import { PoolControls } from "./pool-controls";
 
 const ReleaseDateFilterControl = lazy(() => import("./release-date-filter"));
 function ReleaseDateFilter() {
@@ -284,9 +285,16 @@ function GeneralSettings() {
   const { styles: gameStyles } = gameData.meta;
 
   const usesDrawGroups = !!gameData?.meta.usesDrawGroups;
+  const drawsWholeSongs = gameData.meta.drawUnit === "song";
 
   return (
     <>
+      {gameData.meta.supportsManualPools && (
+        <>
+          <PoolControls />
+          <Divider />
+        </>
+      )}
       {isNarrow && (
         <>
           <FormGroup>
@@ -347,80 +355,86 @@ function GeneralSettings() {
           />
         </FormGroup>
       </div>
-      <div className={styles.inlineControls}>
-        <LvlRangeControls />
-      </div>
-      <Button
-        alignText="left"
-        rightIcon={expandFilters ? <CaretDown /> : <CaretRight />}
-        onClick={() => setExpandFilters((p) => !p)}
-      >
-        {t("controls.hideShowFilters")}
-      </Button>
-      <Collapse isOpen={expandFilters}>
-        <Card style={{ paddingBottom: "1px" }}>
-          {gameStyles.length > 1 && (
-            <FormGroup labelFor="style" label={t("controls.style")}>
-              <HTMLSelect
-                id="style"
-                large
-                value={selectedStyle}
-                onChange={(e) => {
-                  updateState((prev) => {
-                    const next = { ...prev, style: e.currentTarget.value };
-                    const { diffs, lvlRange } = getDiffsAndRangeForNewStyle(
-                      gameData,
-                      next.style,
-                    );
-                    if (diffs.length === 1) {
-                      next.difficulties = new Set(diffs.map((d) => d.key));
-                    }
-                    if (lvlRange.low > next.upperBound) {
-                      next.upperBound = lvlRange.low;
-                    }
-                    if (lvlRange.high < next.lowerBound) {
-                      next.lowerBound = lvlRange.high;
-                    }
-                    return next;
-                  });
-                }}
-              >
-                {gameStyles.map((style) => (
-                  <option key={style} value={style}>
-                    {t("meta." + style)}
-                  </option>
-                ))}
-              </HTMLSelect>
+      {!drawsWholeSongs && (
+        <div className={styles.inlineControls}>
+          <LvlRangeControls />
+        </div>
+      )}
+      {!drawsWholeSongs && (
+        <Button
+          alignText="left"
+          rightIcon={expandFilters ? <CaretDown /> : <CaretRight />}
+          onClick={() => setExpandFilters((p) => !p)}
+        >
+          {t("controls.hideShowFilters")}
+        </Button>
+      )}
+      {!drawsWholeSongs && (
+        <Collapse isOpen={expandFilters}>
+          <Card style={{ paddingBottom: "1px" }}>
+            {gameStyles.length > 1 && (
+              <FormGroup labelFor="style" label={t("controls.style")}>
+                <HTMLSelect
+                  id="style"
+                  large
+                  value={selectedStyle}
+                  onChange={(e) => {
+                    updateState((prev) => {
+                      const next = { ...prev, style: e.currentTarget.value };
+                      const { diffs, lvlRange } = getDiffsAndRangeForNewStyle(
+                        gameData,
+                        next.style,
+                      );
+                      if (diffs.length === 1) {
+                        next.difficulties = new Set(diffs.map((d) => d.key));
+                      }
+                      if (lvlRange.low > next.upperBound) {
+                        next.upperBound = lvlRange.low;
+                      }
+                      if (lvlRange.high < next.lowerBound) {
+                        next.lowerBound = lvlRange.high;
+                      }
+                      return next;
+                    });
+                  }}
+                >
+                  {gameStyles.map((style) => (
+                    <option key={style} value={style}>
+                      {t("meta." + style)}
+                    </option>
+                  ))}
+                </HTMLSelect>
+              </FormGroup>
+            )}
+            <FormGroup label={t("controls.difficulties")}>
+              {availableDifficulties.map((dif) => (
+                <Checkbox
+                  key={`${dif.key}`}
+                  name="difficulties"
+                  value={dif.key}
+                  checked={selectedDifficulties.has(dif.key)}
+                  onChange={(e) => {
+                    const { checked, value } = e.currentTarget;
+                    updateState((s) => {
+                      const difficulties = new Set(s.difficulties);
+                      if (checked) {
+                        difficulties.add(value);
+                      } else {
+                        difficulties.delete(value);
+                      }
+                      return { difficulties };
+                    });
+                  }}
+                  label={t("meta." + dif.key)}
+                />
+              ))}
             </FormGroup>
-          )}
-          <FormGroup label={t("controls.difficulties")}>
-            {availableDifficulties.map((dif) => (
-              <Checkbox
-                key={`${dif.key}`}
-                name="difficulties"
-                value={dif.key}
-                checked={selectedDifficulties.has(dif.key)}
-                onChange={(e) => {
-                  const { checked, value } = e.currentTarget;
-                  updateState((s) => {
-                    const difficulties = new Set(s.difficulties);
-                    if (checked) {
-                      difficulties.add(value);
-                    } else {
-                      difficulties.delete(value);
-                    }
-                    return { difficulties };
-                  });
-                }}
-                label={t("meta." + dif.key)}
-              />
-            ))}
-          </FormGroup>
-          <ReleaseDateFilter />
-          <FlagSettings />
-          <FolderSettings />
-        </Card>
-      </Collapse>
+            <ReleaseDateFilter />
+            <FlagSettings />
+            <FolderSettings />
+          </Card>
+        </Collapse>
+      )}
       <FormGroup>
         <Checkbox
           id="orderByAction"
@@ -440,44 +454,50 @@ function GeneralSettings() {
           }}
           label={t("controls.constrainPocketPicks")}
         />
-        <Checkbox
-          id="sortByLevel"
-          checked={sortByLevel}
-          onChange={(e) => {
-            const sortByLevel = !!e.currentTarget.checked;
-            updateState({ sortByLevel });
-          }}
-          label={t("controls.sortByLevel")}
-        />
-        <Checkbox
-          id="showMaxScore"
-          checked={showMaxScore}
-          onChange={(e) => {
-            const showMaxScore = !!e.currentTarget.checked;
-            updateState({ showMaxScore });
-          }}
-          label={t("controls.showMaxScore")}
-        />
-        <Checkbox
-          id="useGranularLevels"
-          disabled={!gameData.meta.granularTierResolution}
-          checked={useGranularLevels}
-          onChange={(e) => {
-            const useGranularLevels = !!e.currentTarget.checked;
-            updateState((prev) => {
-              let nextUpperBound = !useGranularLevels
-                ? Math.floor(prev.upperBound)
-                : new Fraction(prev.upperBound + 1)
-                    .sub(granularIncrement)
-                    .valueOf();
-              if (nextUpperBound < prev.lowerBound) {
-                nextUpperBound = prev.lowerBound + 1;
-              }
-              return { useGranularLevels, upperBound: nextUpperBound };
-            });
-          }}
-          label={t("controls.useGranularLevels")}
-        />
+        {!drawsWholeSongs && (
+          <Checkbox
+            id="sortByLevel"
+            checked={sortByLevel}
+            onChange={(e) => {
+              const sortByLevel = !!e.currentTarget.checked;
+              updateState({ sortByLevel });
+            }}
+            label={t("controls.sortByLevel")}
+          />
+        )}
+        {!drawsWholeSongs && (
+          <Checkbox
+            id="showMaxScore"
+            checked={showMaxScore}
+            onChange={(e) => {
+              const showMaxScore = !!e.currentTarget.checked;
+              updateState({ showMaxScore });
+            }}
+            label={t("controls.showMaxScore")}
+          />
+        )}
+        {!drawsWholeSongs && (
+          <Checkbox
+            id="useGranularLevels"
+            disabled={!gameData.meta.granularTierResolution}
+            checked={useGranularLevels}
+            onChange={(e) => {
+              const useGranularLevels = !!e.currentTarget.checked;
+              updateState((prev) => {
+                let nextUpperBound = !useGranularLevels
+                  ? Math.floor(prev.upperBound)
+                  : new Fraction(prev.upperBound + 1)
+                      .sub(granularIncrement)
+                      .valueOf();
+                if (nextUpperBound < prev.lowerBound) {
+                  nextUpperBound = prev.lowerBound + 1;
+                }
+                return { useGranularLevels, upperBound: nextUpperBound };
+              });
+            }}
+            label={t("controls.useGranularLevels")}
+          />
+        )}
         <Checkbox
           id="showVeto"
           checked={hideVetos}
@@ -487,22 +507,26 @@ function GeneralSettings() {
           }}
           label={t("controls.hideVetos")}
         />
-        <Checkbox
-          id="weighted"
-          checked={useWeights}
-          onChange={(e) => {
-            const useWeights = !!e.currentTarget.checked;
-            updateState({ useWeights });
-          }}
-          label={t("controls.useWeightedDistributions")}
-        />
-        <Collapse isOpen={useWeights}>
-          <WeightsControls
-            usesTiers={usesDrawGroups}
-            high={upperBound}
-            low={lowerBound}
+        {!drawsWholeSongs && (
+          <Checkbox
+            id="weighted"
+            checked={useWeights}
+            onChange={(e) => {
+              const useWeights = !!e.currentTarget.checked;
+              updateState({ useWeights });
+            }}
+            label={t("controls.useWeightedDistributions")}
           />
-        </Collapse>
+        )}
+        {!drawsWholeSongs && (
+          <Collapse isOpen={useWeights}>
+            <WeightsControls
+              usesTiers={usesDrawGroups}
+              high={upperBound}
+              low={lowerBound}
+            />
+          </Collapse>
+        )}
       </FormGroup>
     </>
   );

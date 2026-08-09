@@ -49,10 +49,16 @@ yarn import:ddr
 # import an ITG/StepMania song pack into card draw
 yarn import:itg path/to/pack/folder some-stub-name
 
+# import an UltraStar Deluxe library export (result.csv + Miniatury folder)
+yarn import:ultrastar path/to/export ultrastar
+
 # import the latest Pump it Up data using a data dump found here:
 # https://github.com/AnyhowStep/pump-out-sqlite3-dump/
 yarn import:pump path/to/pumpout/db
 ```
+
+The UltraStar import and update workflow is documented in
+[`docs/ultrastar.md`](docs/ultrastar.md).
 
 ## Deployment
 
