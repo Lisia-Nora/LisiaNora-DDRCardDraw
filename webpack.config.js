@@ -200,7 +200,7 @@ module.exports = function (env = {}, argv = {}) {
         filename: "[name].[chunkhash:5].css",
       }),
       new FaviconsWebpackPlugin({
-        logo: "./src/assets/ddr-tools-256.png",
+        logo: "./src/assets/lisia-nora-512.png",
         inject: true,
         prefix: "favicons/",
         favicons: {

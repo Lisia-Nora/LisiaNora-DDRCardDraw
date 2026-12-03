@@ -1,13 +1,17 @@
-# DDR Tools
+<div align="center">
 
-[![Discord](https://img.shields.io/discord/1013159796024823898?label=discord&style=flat-square)](https://discord.gg/QPyEATsbP7)
-[![GitHub contributors](https://img.shields.io/github/contributors/noahm/ddrcarddraw?style=flat-square)](https://github.com/noahm/DDRCardDraw/graphs/contributors)
-[![GitHub branch checks state](https://img.shields.io/github/checks-status/noahm/ddrcarddraw/main?style=flat-square)](https://github.com/noahm/DDRCardDraw/actions/workflows/pr-checks.yml)
-[![GitHub last commit](https://img.shields.io/github/last-commit/noahm/ddrcarddraw?style=flat-square)](https://github.com/noahm/DDRCardDraw/commits/main/)
+<img src=".github/assets/lisia-nora-logo.png" alt="Lisia Nora" width="160">
 
-The official build is available at [https://ddr.tools/](https://ddr.tools/)
+# DDR Card Draw
 
-Read all about what the app can do [in the user manual](https://github.com/noahm/DDRCardDraw/blob/main/docs/readme.md)
+**Song draws for Lisia Nora rhythm game tournaments.** A fork of [DDR Tools](https://ddr.tools/) with the UltraStar and XSanity catalogs used at our events; [Turnieje](https://github.com/Lisia-Nora/LisiaNora-Turnieje) reads its charts.
+
+[![Checks](https://github.com/Lisia-Nora/LisiaNora-DDRCardDraw/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/Lisia-Nora/LisiaNora-DDRCardDraw/actions/workflows/pr-checks.yml)
+![Node.js 22+](https://img.shields.io/badge/node-22%2B-339933?logo=node.js&logoColor=white)
+
+[User manual](docs/readme.md) · [Customizing](#customizing--contributing) · [Data imports](#data-imports) · [Deployment](#deployment)
+
+</div>
 
 ## Customizing / Contributing
 
