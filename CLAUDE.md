@@ -7,3 +7,4 @@ The same in every Lisia Nora repository (github.com/Lisia-Nora).
 - **Links**: other projects as `https://github.com/Lisia-Nora/<repo>`, container images as `ghcr.io/lisia-nora/<image>`. Exception: LisiaNora-USDX docs link only within that repo and describe the queue server generically.
 - **Icons**: favicon, app and PWA icons use the same fox logo (source: https://lisianora.eu/_astro/1280-logo.DJeER08j.png); the wide logo with the name stays for in-app headers.
 - **Branches**: work goes through pull requests into `develop`; `main` is what is deployed.
+- **Language**: write everything in the repository and on GitHub in English: code, comments, docs, commit messages, branch names, issue and pull request titles and descriptions, review comments and release notes. Only in-app text for end users follows the product's audience language.
