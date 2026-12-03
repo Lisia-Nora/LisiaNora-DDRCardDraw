@@ -14,7 +14,7 @@ import { useIntl } from "./hooks/useIntl";
 import { Callout, NonIdealState, Spinner } from "@blueprintjs/core";
 import { GlobeNetwork } from "@blueprintjs/icons";
 import { NEXT_URL } from "./controls/networking-notice";
-import logo from "./assets/ddr-tools-256.png";
+import logo from "./assets/lisia-nora-512.png";
 import { ErrorBoundary } from "react-error-boundary";
 import { ErrorFallback } from "./utils/error-fallback";
 
