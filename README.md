@@ -4,7 +4,7 @@
 
 # DDR Card Draw
 
-**Song draws for Lisia Nora rhythm game tournaments.** A fork of [DDR Tools](https://ddr.tools/) with the UltraStar and XSanity catalogs used at our events; [Turnieje](https://github.com/Lisia-Nora/LisiaNora-Turnieje) reads its charts.
+**Song draws for Lisia Nora rhythm game tournaments.** A fork of [DDR Tools](https://ddr.tools/) with the UltraStar and XSanity catalogs used at our events.
 
 [![Checks](https://github.com/Lisia-Nora/LisiaNora-DDRCardDraw/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/Lisia-Nora/LisiaNora-DDRCardDraw/actions/workflows/pr-checks.yml)
 ![Node.js 22+](https://img.shields.io/badge/node-22%2B-339933?logo=node.js&logoColor=white)
